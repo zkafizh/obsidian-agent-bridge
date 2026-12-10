@@ -28,7 +28,21 @@ function Join-OabPath([string]$Base, [string]$Relative) {
 }
 
 function Get-OabAttributes([string]$Path) {
-    if ($Path -notmatch '^[A-Za-z]:\\' -or [IO.Path]::GetFullPath($Path) -ne $Path) { throw 'Expected a normalized local drive path.' }
+    # Absolute local-drive requirement (rejects relative, drive-relative, UNC,
+    # device namespaces and forward-slash spellings), plus a format check.
+    if ($Path -notmatch '^[A-Za-z]:\\') { throw 'Expected a normalized local drive path.' }
+    try { $null = [IO.Path]::GetFullPath($Path) } catch { throw 'Expected a normalized local drive path.' }
+    # Strict GetFullPath string equality is deliberately NOT required: Windows
+    # 8.3 short aliases (e.g. RUNNER~1) canonicalize to their long form, so
+    # equality rejects legitimate absolute paths (CI portability fix). The
+    # invariants it used to backstop stay enforced elsewhere:
+    #   - traversal and unsafe segments ('.', '..', trailing dot/space,
+    #     reserved names, ':', '\') -> rejected per component by Join-OabPath;
+    #   - reparse points/junctions   -> rejected per segment below;
+    #   - authorized-root containment -> Get-OabContained/Get-OabRelativePath
+    #     canonicalize BOTH sides with GetFullPath before comparing;
+    #   - shared operation lock       -> Acquire-OabVaultLock canonicalizes the
+    #     vault root, so short/long aliases map to one lock file.
     $current = [IO.Path]::GetPathRoot($Path)
     $attrs = [IO.File]::GetAttributes($current)
     foreach ($part in $Path.Substring($current.Length).Split('\')) {
