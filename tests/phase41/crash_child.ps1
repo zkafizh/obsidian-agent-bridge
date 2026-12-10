@@ -25,5 +25,17 @@ else {
     function Move-OabStagedFile([string]$src, [string]$dst) { exit 42 }
 }
 
-$null = Replace-OabFileTransactional $From $To $TargetRoot $WorkDir
+try {
+    $null = Replace-OabFileTransactional $From $To $TargetRoot $WorkDir
+}
+catch {
+    # Fixture diagnostic: pinpoint path-validation failures in CI logs
+    # (compact: one line so it survives the test's stderr tail window).
+    $parts = foreach ($p in @($From, $To, $TargetRoot, $WorkDir)) {
+        $full = try { [IO.Path]::GetFullPath($p) } catch { 'ERR' }
+        '{0}|eq={1}|re={2}' -f $p, ($full -eq $p), ($p -match '^[A-Za-z]:\\')
+    }
+    [Console]::Error.WriteLine('CRASH-ARGS ' + ($parts -join ' ;; '))
+    throw
+}
 exit 0
