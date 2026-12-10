@@ -32,20 +32,18 @@ jobs:
           python tools/release_export.py --out ..\oab-release
           python tools/scan_gate.py --root ..\oab-release
 
-  powershell-integration:
-    name: PowerShell ${{ matrix.shell }} integration
+  # The `shell` keyword accepts no contexts, so PowerShell 5.1 and 7 are
+  # separate jobs with literal shells instead of a matrix expression.
+  powershell-51:
+    name: PowerShell 5.1 integration
     runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shell: ["5.1", "7"]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
         with:
           python-version: "3.12"
-      - name: Parse all scripts (${{ matrix.shell }})
-        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+      - name: Parse all scripts (5.1)
+        shell: powershell
         run: |
           $bad = 0
           Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
@@ -55,9 +53,35 @@ jobs:
           }
           if ($bad) { exit 1 }
           Write-Output 'parse OK'
-      - name: Fixture suites (${{ matrix.shell }})
-        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+      - name: Fixture suites (5.1)
+        shell: powershell
         run: python -m unittest tests.phase3.test_install tests.phase4.test_adversarial tests.phase4.test_bridge_security tests.phase41.test_remediation tests.phase42.test_final_remediation
-      - name: Collection guard (${{ matrix.shell }})
-        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+      - name: Collection guard (5.1)
+        shell: powershell
+        run: python -m unittest tests.test_suite_integrity
+
+  powershell-7:
+    name: PowerShell 7 integration
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Parse all scripts (7)
+        shell: pwsh
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            if ($e -and $e.Count) { Write-Output ("PARSE FAIL " + $_.Name + ": " + $e[0].Message); $bad++ }
+          }
+          if ($bad) { exit 1 }
+          Write-Output 'parse OK'
+      - name: Fixture suites (7)
+        shell: pwsh
+        run: python -m unittest tests.phase3.test_install tests.phase4.test_adversarial tests.phase4.test_bridge_security tests.phase41.test_remediation tests.phase42.test_final_remediation
+      - name: Collection guard (7)
+        shell: pwsh
         run: python -m unittest tests.test_suite_integrity
