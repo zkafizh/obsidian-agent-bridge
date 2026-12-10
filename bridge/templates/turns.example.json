@@ -1,0 +1,12 @@
+{
+  "turns": [
+    {
+      "role": "user",
+      "text": "Please summarize the synthetic sample."
+    },
+    {
+      "role": "assistant",
+      "text": "The synthetic sample contains one example record."
+    }
+  ]
+}

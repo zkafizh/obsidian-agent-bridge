@@ -1,0 +1,2 @@
+- [ ] Ada: draft the demo summary (by 2026-12-15)
+- [ ] Ben: verify the empty-input case (by 2026-12-16)

@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python-version }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      # Exact local command: whole suite through package discovery.
+      - name: Full test suite (discovery)
+        run: python -m unittest discover -s tests -t .
+      - name: Validate JSON manifests and templates
+        run: python -c "import json,pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('.').rglob('*.json') if '.git' not in p.parts and '__pycache__' not in p.parts]; print('JSON OK')"
+      - name: Release scan gate
+        run: python tools/scan_gate.py
+      - name: Release export + exported-tree scan
+        run: |
+          python tools/release_export.py --out ..\oab-release
+          python tools/scan_gate.py --root ..\oab-release
+
+  powershell-integration:
+    name: PowerShell ${{ matrix.shell }} integration
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: ["5.1", "7"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b  # v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Parse all scripts (${{ matrix.shell }})
+        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $t = $null; $e = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            if ($e -and $e.Count) { Write-Output ("PARSE FAIL " + $_.Name + ": " + $e[0].Message); $bad++ }
+          }
+          if ($bad) { exit 1 }
+          Write-Output 'parse OK'
+      - name: Fixture suites (${{ matrix.shell }})
+        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+        run: python -m unittest tests.phase3.test_install tests.phase4.test_adversarial tests.phase4.test_bridge_security tests.phase41.test_remediation tests.phase42.test_final_remediation
+      - name: Collection guard (${{ matrix.shell }})
+        shell: ${{ matrix.shell == '7' && 'pwsh' || 'powershell' }}
+        run: python -m unittest tests.test_suite_integrity

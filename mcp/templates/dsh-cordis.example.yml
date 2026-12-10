@@ -1,0 +1,14 @@
+# TEMPLATE - merge the mcp-servers block into your profile's cordis.patch.yml.
+# Never edit this file while the agent is running. Changing `enabled` requires
+# a full restart and a NEW session; existing sessions keep their tool list.
+mcp-servers:
+  example-remote-docs:
+    transport: streamable-http
+    url: "https://example.invalid/mcp"
+    enabled: true
+  example-local-server:
+    transport: stdio
+    command: "<TOOLS_ROOT>/example-local-server/bin/example-local-server.exe"
+    args:
+      - "serve"
+    enabled: false

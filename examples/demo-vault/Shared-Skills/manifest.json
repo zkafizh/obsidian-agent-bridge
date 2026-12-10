@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "canonicalRoot": "examples/demo-vault/skills",
+  "generator": "skills/tools/build_index.py",
+  "skills": [
+    {
+      "directory": "example-csv-cleaner",
+      "entry": "SKILL.md",
+      "resources": [
+        "references"
+      ],
+      "licenseFiles": [],
+      "entrySha256": "1dfd394201a66ff054147351b2b9f089e6400ae025dd68511d9f76e74813f37b"
+    },
+    {
+      "directory": "example-json-summarizer",
+      "entry": "SKILL.md",
+      "resources": [
+        "references"
+      ],
+      "licenseFiles": [],
+      "entrySha256": "e69e0fcb3f79fc4db41fe2efcf27f9dd8f8cc0b398e7d83c3103f73b63904e00"
+    },
+    {
+      "directory": "example-meeting-notes",
+      "entry": "SKILL.md",
+      "resources": [
+        "scripts"
+      ],
+      "licenseFiles": [],
+      "entrySha256": "41e605b1661fb9dcee94525560995f2bd060d7a7c886d43dbb79533b7270af66"
+    }
+  ]
+}

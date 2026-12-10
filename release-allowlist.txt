@@ -1,0 +1,43 @@
+# Release allowlist for obsidian-agent-bridge v0.1.0.
+# One glob per line; lines starting with ! exclude. Anything not matched is
+# NOT part of the release. `tools/release_export.py` copies exactly this set
+# into a fresh directory and proves the exported set matches it.
+# Internal audit/report papers under docs/ are never public: the allowlist
+# does not include docs/, and explicit ! lines are a second line of defense.
+
+LICENSE
+THIRD-PARTY-NOTICES.md
+README.md
+SECURITY.md
+CONTRIBUTING.md
+CHANGELOG.md
+.gitignore
+release-allowlist.txt
+documentation/**
+bridge/**
+vault-template/**
+templates/**
+skills/**
+mcp/**
+adapters/**
+examples/**
+install/**
+recovery/**
+tests/**
+tools/**
+.github/**
+
+# Second line of defense: internal papers can never be eligible.
+!docs/**
+!docs/phase1-audit.md
+!docs/phase2-report.md
+!docs/phase3-report.md
+!docs/phase4-report.md
+!docs/phase41-report.md
+!docs/phase42-report.md
+!docs/phase5-report.md
+!docs/release-notes-v0.1.0.md
+!docs/safe-publication.md
+!docs/security-review-bridge.md
+!docs/threat-model.md
+!docs/independent-review.md

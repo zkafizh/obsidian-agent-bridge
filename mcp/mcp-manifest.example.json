@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "toolsRoot": "<TOOLS_ROOT>",
+  "verifiedAt": "<YYYY-MM-DD>",
+  "servers": [
+    {
+      "name": "example-remote-docs",
+      "endpoint": "https://example.invalid/mcp",
+      "omp": {
+        "transport": "remote-http",
+        "status": "template-only",
+        "tools": []
+      },
+      "dsh": {
+        "transport": "streamable-http",
+        "status": "template-only",
+        "restoreDisposition": "keep-active",
+        "tools": []
+      }
+    },
+    {
+      "name": "example-local-server",
+      "kind": "mcp-server",
+      "version": "<version>",
+      "source": "<upstream-repository-url>",
+      "license": "<spdx-license-id>",
+      "installRoot": "<TOOLS_ROOT>/example-local-server",
+      "executable": "<TOOLS_ROOT>/example-local-server/bin/example-local-server.exe",
+      "args": ["serve"],
+      "omp": {
+        "transport": "stdio",
+        "status": "template-only",
+        "configPath": "<HOME>/.omp/agent/mcp.json",
+        "sessionSelection": "Select per session, e.g. --only-mcp <name>; never by editing config mid-session."
+      },
+      "dsh": {
+        "transport": "stdio",
+        "status": "template-only",
+        "configPath": "<DSH_HOME>/profiles/desktop/cordis.patch.yml",
+        "enabledByDefault": false,
+        "activation": "Exit DSH, set enabled: true, restart via the isolated launcher, open a new session."
+      },
+      "restoreDisposition": "approved-integration"
+    },
+    {
+      "name": "example-disabled-server",
+      "liveStatus": "untested",
+      "dsh": {
+        "adapter": "<local-adapter-name>",
+        "disabled": true,
+        "restoreDisposition": "leave-disabled"
+      },
+      "omp": {
+        "status": "project-registrations-unverified"
+      }
+    }
+  ],
+  "otherUpstreamProjectRegistrations": {
+    "status": "unverified",
+    "restoreDisposition": "do-not-recreate-from-this-inventory"
+  }
+}

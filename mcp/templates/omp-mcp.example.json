@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "example-remote-docs": {
+      "url": "https://example.invalid/mcp"
+    },
+    "example-local-server": {
+      "command": "<TOOLS_ROOT>/example-local-server/bin/example-local-server.exe",
+      "args": ["serve"]
+    }
+  }
+}

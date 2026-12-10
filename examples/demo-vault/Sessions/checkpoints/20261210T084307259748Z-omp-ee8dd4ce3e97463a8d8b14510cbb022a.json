@@ -1,0 +1,30 @@
+{
+  "source_agent": "omp",
+  "source_session_id": "example-session-id",
+  "project": "Demo project",
+  "working_directory": "vault:/",
+  "summary": "Demo skills verified against synthetic samples (index generated, workspace validated, two action items extracted).",
+  "requirements": [
+    "Keep existing settings unchanged"
+  ],
+  "decisions": [
+    "Reuse the existing workspace layout"
+  ],
+  "completed": [
+    "Generate skill index for 3 demo skills",
+    "Validate demo workspace",
+    "Extract two synthetic action items"
+  ],
+  "pending": [
+    "Resume this checkpoint in a fresh receiving session",
+    "Verify the empty-input case"
+  ],
+  "modified_files": [
+    "Memory/Projects/demo-project.md"
+  ],
+  "errors": [],
+  "next_action": "Resume latest checkpoint for Demo project, confirm working directory, then verify the empty-input case.",
+  "checkpoint_version": 1,
+  "checkpoint_id": "20261210T084307259748Z-omp-ee8dd4ce3e97463a8d8b14510cbb022a",
+  "timestamp": "2026-12-10T08:43:07.259748Z"
+}

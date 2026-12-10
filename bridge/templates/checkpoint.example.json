@@ -1,0 +1,19 @@
+{
+  "source_agent": "omp",
+  "source_session_id": "example-session-id",
+  "project": "Synthetic example",
+  "working_directory": "vault:/",
+  "summary": "The prototype was verified with a synthetic sample input.",
+  "requirements": ["Keep existing settings unchanged"],
+  "decisions": ["Reuse the existing workspace layout"],
+  "completed": ["Verify the sample input"],
+  "pending": ["Check the empty-input case"],
+  "modified_files": ["Sessions/README.md"],
+  "errors": [
+    {
+      "error": "The first sample input was empty",
+      "attempts": ["Used the documented sample"]
+    }
+  ],
+  "next_action": "Verify the empty-input case without changing settings."
+}
