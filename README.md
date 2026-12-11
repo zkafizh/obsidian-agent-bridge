@@ -1,5 +1,9 @@
 # obsidian-agent-bridge
 
+[![CI](https://github.com/zkafizh/obsidian-agent-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/zkafizh/obsidian-agent-bridge/actions/workflows/ci.yml)
+[![v0.1.0](https://img.shields.io/github/v/release/zkafizh/obsidian-agent-bridge)](https://github.com/zkafizh/obsidian-agent-bridge/releases/tag/v0.1.0)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A local-first shared workspace and cross-agent handoff toolkit for AI coding
 agents. One Obsidian-compatible Markdown vault holds reviewed memory and
 checkpoints; each agent keeps its own native config, sessions and credentials.
@@ -75,31 +79,49 @@ ordinary commands; nothing runs in the background.
 - Windows (Windows-first; see compatibility for what is actually tested).
 - Python 3.10+ on PATH as `python` (not the Microsoft Store stub).
 - Windows PowerShell 5.1 or PowerShell 7.
+- `git` (to clone).
 - Optionally OMP and/or DSH installed — never installed by this project.
 
 ## Quick start
 
-Clone the repository, then preview the plan (writes nothing):
+From a fresh PowerShell window — synthetic data only, writes to `%TEMP%`:
 
 ```powershell
+git clone https://github.com/zkafizh/obsidian-agent-bridge.git
+cd obsidian-agent-bridge
+
+$RepoRoot   = (Get-Location).Path
+$VaultRoot  = "$env:TEMP\oab-quickstart\vault"
+$SkillsRoot = "$env:TEMP\oab-quickstart\skills"
+Remove-Item -Recurse -Force "$env:TEMP\oab-quickstart" -ErrorAction SilentlyContinue  # clean slate when re-running
+New-Item -ItemType Directory -Force -Path $VaultRoot, $SkillsRoot | Out-Null
+
+# Preview the plan (writes nothing; expect "Writes : 0")
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install\Install.ps1 `
-  -RepoRoot . -VaultRoot <VAULT_ROOT> -Mode Both `
-  -SkillsRoot <SKILLS_ROOT> -OmpHome <OMP_HOME> -DshHome <DSH_HOME>
+  -RepoRoot $RepoRoot -VaultRoot $VaultRoot -Mode Both `
+  -SkillsRoot $SkillsRoot -OmpHome "$env:USERPROFILE\.omp" -DshHome "$env:USERPROFILE\.dsh"
+
+# Install (your explicit approval = adding -Apply; expect "Writes : 9")
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install\Install.ps1 `
+  -RepoRoot $RepoRoot -VaultRoot $VaultRoot -Mode Both `
+  -SkillsRoot $SkillsRoot -OmpHome "$env:USERPROFILE\.omp" -DshHome "$env:USERPROFILE\.dsh" -Apply
+
+# Create both manifests, then verify (expect "ok": true)
+Copy-Item -Recurse .\examples\demo-vault\skills\* $SkillsRoot\
+python skills\tools\build_index.py --skills-root $SkillsRoot `
+  --index-out "$VaultRoot\skills-index\shared-skills-index\SKILL.md" `
+  --manifest-out "$VaultRoot\Shared-Skills\manifest.json"
+New-Item -ItemType Directory -Force -Path "$VaultRoot\MCP-Servers" | Out-Null
+Copy-Item .\mcp\mcp-manifest.example.json "$VaultRoot\MCP-Servers\manifest.json"
+python skills\tools\verify_workspace.py --vault-root $VaultRoot `
+  --skills-root $SkillsRoot `
+  --skills-manifest "$VaultRoot\Shared-Skills\manifest.json" `
+  --mcp-manifest "$VaultRoot\MCP-Servers\manifest.json"
 ```
 
-Read the printed plan, then run the same command with `-Apply` to install.
-`<VAULT_ROOT>` should be a new or empty directory for a first install.
-Manual setup without the installer is documented in
-[documentation/installation.md](documentation/installation.md).
-
-Verify the result:
-
-```powershell
-python skills\tools\verify_workspace.py --vault-root <VAULT_ROOT> `
-  --skills-root <SKILLS_ROOT> `
-  --skills-manifest <VAULT_ROOT>\Shared-Skills\manifest.json `
-  --mcp-manifest <VAULT_ROOT>\MCP-Servers\manifest.json
-```
+Every step above, with expected output and the full plan view, is in
+[documentation/installation.md](documentation/installation.md). Manual
+setup without the installer is documented there too.
 
 ## Cross-agent handover example
 
@@ -159,11 +181,11 @@ Details: [documentation/backup-restore.md](documentation/backup-restore.md),
 
 | Surface | Actually verified | Notes |
 | --- | --- | --- |
-| Session Bridge, index/validator tools | Windows 10/11, Python 3.12.10 | Stdlib only |
-| Installer / uninstaller / backup / restore | Windows PowerShell 5.1.26100, pwsh 7.7.0 | Fixture-tested, synthetic data |
-| Python test matrix | CI targets 3.10 / 3.12 / 3.13 | Only 3.12 verified locally |
-| GitHub Actions | — | Written and locally linted; **never run remotely** |
-| POSIX | — | Untested; Windows-first release |
+| Session Bridge, index/validator tools | Windows, Python 3.12.10 locally; Python 3.10 / 3.12 / 3.13 on GitHub-hosted Windows runners | Stdlib only |
+| Installer / uninstaller / backup / restore | Windows PowerShell 5.1.26100, pwsh 7.7.0 locally; PS 5.1 and PS 7 jobs green on runners | Fixture-tested, synthetic data |
+| Test suite | **101 tests**: 99 pass + 2 host-capability skips locally; 100 pass + 1 skip in each full-suite CI job (65-test fixture subset in each PowerShell job) | Skip counts differ by host; see compatibility notes |
+| GitHub Actions | **5/5 jobs green** on the release commit ([run 48647415169](https://github.com/zkafizh/obsidian-agent-bridge/actions/runs/48647415169)) | windows-latest |
+| Linux / macOS | — | Not verified; Windows-first release |
 | OMP / DSH adapters | Dated observations only | Pointer-only integration; pin your own versions |
 
 Details: [documentation/compatibility.md](documentation/compatibility.md).
@@ -187,9 +209,14 @@ Full policy: [SECURITY.md](SECURITY.md); public threat model:
 
 ## Documentation
 
-Start at [documentation/index.md](documentation/index.md) — installation,
-configuration, Session Bridge commands, skills, MCP registry, backup and
-uninstall, troubleshooting, compatibility, and security.
+- **[Install and quick start](documentation/installation.md)** — full
+  copy-paste walkthrough with expected output.
+- **[Documentation index](documentation/index.md)** — configuration,
+  Session Bridge commands, skills, MCP registry, backup and uninstall,
+  compatibility, and security.
+- **[Troubleshooting](documentation/troubleshooting.md)** — symptom-by-symptom fixes.
+- **[Release v0.1.0](https://github.com/zkafizh/obsidian-agent-bridge/releases/tag/v0.1.0)**
+  and the [changelog](CHANGELOG.md).
 
 ## Contributing and license
 

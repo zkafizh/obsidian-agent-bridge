@@ -1,0 +1,60 @@
+name: "Bug report"
+description: "Report a reproducible problem with obsidian-agent-bridge"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for a report that someone can reproduce.
+        **Never include credentials, API keys, private checkpoints, personal
+        paths, or unreviewed session transcripts.** Sanitize all logs first.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag or commit (e.g. v0.1.0).
+      placeholder: "v0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: Windows version; note Python and PowerShell versions too.
+      placeholder: "Windows 11; Python 3.12; PowerShell 5.1"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Exact commands, starting from a fresh clone where possible.
+      placeholder: |
+        1. git clone ...
+        2. powershell -NoProfile ... Install.ps1 -RepoRoot ... (preview)
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error text if any.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs or output
+      description: >
+        Redact usernames, absolute personal paths, tokens, and anything from
+        a real vault or session. Synthetic fixtures are ideal.
+      render: shell
+    validations:
+      required: false

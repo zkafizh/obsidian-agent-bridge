@@ -15,7 +15,7 @@ Thanks for helping. Keep changes small, boring and testable.
 ## Development
 
 ```powershell
-python -m unittest discover -s tests -t .     # full suite (95 tests)
+python -m unittest discover -s tests -t .     # full suite (101 tests)
 python -m unittest tests.test_suite_integrity  # exact test inventory guard
 python tools/scan_gate.py                      # release hygiene gate
 python tools/release_export.py --out ..\oab-release   # staged release tree
